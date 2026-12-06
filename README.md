@@ -4,9 +4,11 @@ Community vLLM-Ascend PP4 snapshot for Qwen4-35B-A3B with FP16 and MTP K=1. The 
 
 | TTFT | TPOT | Decode | Drafts accepted |
 | --- | --- | --- | --- |
-| 793.87 ms | 106.37 ms/token | 9.40 token/s | 264/297 |
+| 826.28 ms | 102.84 ms/token | 9.72 token/s | 263/297 |
 
 Measured with one warmup, nine serial HTTP streaming requests and 64 output tokens per request. See [benchmark summary](benchmark-summary.json).
+
+The Four-Tap experiment matched full logits on three 64-token requests and output text on all nine performance requests. The acceptance count changed from 264/297 to 263/297, and the deployment was rolled back to the validated version.
 
 ## Run on Ascend
 

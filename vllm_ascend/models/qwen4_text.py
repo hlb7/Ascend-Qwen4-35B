@@ -156,6 +156,17 @@ def causal_conv1d_fn(
         out = ACT2FN[activation](out)
     return out.to(hidden_states.dtype)
 
+def causal_conv1d_four_tap(history, weight):
+    # The rolling cache has four values and verification appends two more.
+    # The desired outputs are the last two of the causal convolution.
+    source = history.to(weight.dtype).float()
+    taps = weight.float()
+    out = source[..., 1:3] * taps[:, 0:1]
+    out = torch.addcmul(out, source[..., 2:4], taps[:, 1:2])
+    out = torch.addcmul(out, source[..., 3:5], taps[:, 2:3])
+    return torch.addcmul(out, source[..., 4:6], taps[:, 3:4]).to(weight.dtype)
+
+
 def causal_conv1d_forward(
     conv1d: nn.Conv1d,
     hidden_states: torch.Tensor,
@@ -202,6 +213,16 @@ def causal_conv1d_forward(
         hidden_states = cache.update_conv_state(
             hidden_states, layer_idx, state_idx=state_idx, conv_kernel_size=conv1d.kernel_size[0]
         )
+    if (getattr(conv1d, "four_tap_ge", False) and torch.compiler.is_compiling()
+            and getattr(cache, "stack_outputs", False)
+            and seq_len == 2 and hidden_states.shape == (1, 8192, 6)
+            and weight.shape == (8192, 4) and conv1d.bias is None
+            and kwargs.get("dilation", 1) == 1):
+        output = causal_conv1d_four_tap(hidden_states, weight)
+        if activation is not None:
+            output = ACT2FN[activation](output)
+        return output.to(hidden_states.dtype)
+
     hidden_states = causal_conv1d_fn(hidden_states, weight, conv1d.bias, activation=activation, **kwargs)
     # Drop the previous states prepended by the cache
     if cache is not None:

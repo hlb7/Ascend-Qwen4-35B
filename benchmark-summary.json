@@ -1,9 +1,52 @@
 {
-  "ttft_ms": 793.8692700117826,
-  "tpot_ms": 106.37132571418843,
-  "decode_tps": 9.401029772693846,
-  "accepted": 264,
-  "drafted": 297,
-  "output_tps": 8.538666225001704,
-  "text_matches": 9
+  "summary": {
+    "ttft_ms": 826.2829600134864,
+    "tpot_ms": 102.83722095228435,
+    "decode_tps": 9.724105637432501,
+    "accepted": 263,
+    "drafted": 297,
+    "output_tps": 8.763499936587186,
+    "text_matches": 9
+  },
+  "logit_replay": [
+    {
+      "prompt": 0,
+      "logits_equal": true,
+      "maxdiff": 0.0,
+      "token_mismatches": 0,
+      "output_length": 64,
+      "acceptance": [
+        [
+          "29",
+          "34"
+        ]
+      ]
+    },
+    {
+      "prompt": 1,
+      "logits_equal": true,
+      "maxdiff": 0.0,
+      "token_mismatches": 0,
+      "output_length": 64,
+      "acceptance": [
+        [
+          "30",
+          "32"
+        ]
+      ]
+    },
+    {
+      "prompt": 2,
+      "logits_equal": true,
+      "maxdiff": 0.0,
+      "token_mismatches": 0,
+      "output_length": 64,
+      "acceptance": [
+        [
+          "29",
+          "33"
+        ]
+      ]
+    }
+  ]
 }

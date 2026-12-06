@@ -238,6 +238,11 @@ class AscendQwen4(nn.Module, HasInnerState, IsHybrid, SupportsPP):
                         self.group.rank_in_group, count)
         elif os.getenv("QWEN4_LINEAR_NZ") == "1":
             self._pack_linear_weights(lm)
+
+        if os.getenv("QWEN4_GE_FOUR_TAP") == "1":
+            for layer in lm.layers.values():
+                if layer.layer_type == "linear_attention":
+                    layer.linear_attn.conv1d.four_tap_ge = True
         logger.info("Qwen4 rank %s loaded layers %s through %s",
                     self.group.rank_in_group, next(iter(lm.layers)), list(lm.layers)[-1])
         return loaded
